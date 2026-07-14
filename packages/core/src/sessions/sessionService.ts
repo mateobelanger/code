@@ -4502,6 +4502,8 @@ export class SessionService {
       const effectiveLineCount = Math.max(totalLineCount, rawEntries.length);
       if (isTerminalRun) {
         if ((session.processedLineCount ?? 0) >= effectiveLineCount) {
+          this.surfacePersistedPendingPermissions(taskRunId, rawEntries);
+          this.pendingPermissionHydratedRuns.add(taskRunId);
           return;
         }
       } else if (
