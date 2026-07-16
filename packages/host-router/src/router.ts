@@ -23,7 +23,6 @@ import { foldersRouter } from "./routers/folders.router";
 import { fsRouter } from "./routers/fs.router";
 import { gitRouter } from "./routers/git.router";
 import { githubIntegrationRouter } from "./routers/github-integration.router";
-import { githubReleasesRouter } from "./routers/github-releases.router";
 import { handoffRouter } from "./routers/handoff.router";
 import { linearIntegrationRouter } from "./routers/linear-integration.router";
 import { llmGatewayRouter } from "./routers/llm-gateway.router";
@@ -36,6 +35,7 @@ import { onboardingImportRouter } from "./routers/onboarding-import.router";
 import { osRouter } from "./routers/os.router";
 import { processTrackingRouter } from "./routers/process-tracking.router";
 import { provisioningRouter } from "./routers/provisioning.router";
+import { releaseFeedRouter } from "./routers/release-feed.router";
 import { secureStoreRouter } from "./routers/secure-store.router";
 import { shellRouter } from "./routers/shell.router";
 import { skillsRouter } from "./routers/skills.router";
@@ -74,7 +74,7 @@ export const hostRouter = router({
   git: gitRouter,
   handoff: handoffRouter,
   githubIntegration: githubIntegrationRouter,
-  githubReleases: githubReleasesRouter,
+  releaseFeed: releaseFeedRouter,
   linearIntegration: linearIntegrationRouter,
   llmGateway: llmGatewayRouter,
   logs: logsRouter,
