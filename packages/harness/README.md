@@ -1,18 +1,18 @@
 # @posthog/harness
 
 Spawn the [pi.dev](https://pi.dev) coding agent — both its **CLI** and its **SDK** — against the
-PostHog LLM gateway, authenticated with the same OAuth flow as PostHog Code.
+PostHog LLM gateway, authenticated with the same OAuth flow as the PostHog desktop app.
 
 Harness registers a pi provider named `posthog` that:
 
 - points pi's `anthropic-messages` API at the region's LLM gateway
   (`https://gateway.<region>.posthog.com/posthog_code`),
 - authenticates with a PostHog OAuth access token (`pha_…`), obtained through the same
-  Authorization-Code + PKCE flow PostHog Code uses (same client IDs, scopes, and `/oauth/authorize`
+  Authorization-Code + PKCE flow the desktop app uses (same client IDs, scopes, and `/oauth/authorize`
   + `/oauth/token` endpoints from `@posthog/shared`), and
 - lets pi own credential storage and refresh via its provider `oauth` hooks.
 
-Because the token, OAuth client, and gateway product (`posthog_code`) are identical to PostHog Code,
+Because the token, OAuth client, and gateway product (`posthog_code`) are identical to the desktop app,
 gateway results are identical as well.
 
 ## Models
@@ -41,7 +41,7 @@ fallback list is used instead. Select any model with `--model posthog/<id>` (e.g
 3. Starts a loopback HTTP server on `127.0.0.1:<port>` at `/callback`
    (port from `HARNESS_OAUTH_PORT`, default `8237`).
 4. Builds the authorize URL for the resolved region with the same `client_id`, `scope`, and
-   `required_access_level=project` as PostHog Code, and opens it in the default browser.
+   `required_access_level=project` as the desktop app, and opens it in the default browser.
 5. Waits for the browser redirect to hit `/callback` with `code` and matching `state` (rejects on an
    `error` param, missing `code`, a `state` mismatch, a 180s timeout, or cancellation).
 6. Exchanges the code for tokens via `POST <cloudUrl>/oauth/token`.
