@@ -546,7 +546,7 @@ function handleNotification(
       preTokens: number;
       contextSize?: number;
     };
-    markCompactingStatusComplete(b);
+    markStatusRowComplete(b, "compacting");
     pushItem(b, {
       sessionUpdate: "compact_boundary",
       trigger: params.trigger,
@@ -586,17 +586,35 @@ function handleNotification(
       if (params.isComplete) {
         // Successful compaction — flip the existing "Compacting…" status to
         // complete instead of pushing a second item, so the spinner stops.
-        markCompactingStatusComplete(b);
+        markStatusRowComplete(b, "compacting");
         return;
       }
       b.isCompacting = true;
     } else if (params.status === "compacting_failed") {
       // A failed compaction emits no `compact_boundary`, so clear the spinner
       // and render the outcome as its own status row.
-      markCompactingStatusComplete(b);
+      markStatusRowComplete(b, "compacting");
       pushItem(b, {
         sessionUpdate: "status",
         status: "compacting_failed",
+        error: params.error,
+      });
+      return;
+    } else if (params.status === "clearing") {
+      if (params.isComplete) {
+        // `/clear` can't start mid-turn (the adapter refuses while a turn is
+        // in flight), so unlike compacting there's no isPromptPending race to
+        // gate — just flip the existing "Clearing…" row to complete.
+        markStatusRowComplete(b, "clearing");
+        return;
+      }
+    } else if (params.status === "clearing_failed") {
+      // A timed-out clear emits no `conversation_cleared` marker, so clear
+      // the spinner and render the outcome as its own status row.
+      markStatusRowComplete(b, "clearing");
+      pushItem(b, {
+        sessionUpdate: "status",
+        status: "clearing_failed",
         error: params.error,
       });
       return;
@@ -689,14 +707,16 @@ function normalizeStepStatus(raw: string | undefined): StepStatus {
   }
 }
 
-function markCompactingStatusComplete(b: ItemBuilder) {
-  b.isCompacting = false;
+function markStatusRowComplete(b: ItemBuilder, status: string) {
+  if (status === "compacting") {
+    b.isCompacting = false;
+  }
   for (let i = b.items.length - 1; i >= 0; i--) {
     const item = b.items[i];
     if (
       item.type === "session_update" &&
       item.update.sessionUpdate === "status" &&
-      item.update.status === "compacting" &&
+      item.update.status === status &&
       !item.update.isComplete
     ) {
       // Replace the row and its update with fresh objects rather than mutating
